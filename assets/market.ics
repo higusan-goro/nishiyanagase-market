@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//nishiyanagase-market//JP
+BEGIN:VEVENT
+UID:2027-05-23@nishiyanagase-market
+DTSTAMP:20261217T000000Z
+DTSTART:20270523T020000Z
+DTEND:20270523T070000Z
+SUMMARY:西柳ケ瀬ストリートマーケット 第2回
+LOCATION:岐阜市柳ケ瀬通5丁目 アーケード下
+URL:https://higusan-goro.github.io/nishiyanagase-market/
+END:VEVENT
+END:VCALENDAR
