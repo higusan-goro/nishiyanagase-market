@@ -343,7 +343,16 @@ h3.sub{margin:0 0 8px;font-weight:900;font-size:22px}
 .note{font-size:var(--fs-note);margin:8px 0 0}
 .flyers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
 .flyers .zoom{display:block;padding:0;border:2px solid var(--sumi);border-radius:8px;overflow:hidden;background:none;cursor:zoom-in}
-.sponsors{border-radius:8px;background:var(--kinari-light);padding:12px}
+.flyer-body > div{max-width:640px;margin:0 auto}
+/* 協賛(1段目=大きなロゴ、2段目=中くらいのロゴ、3段目=お名前) */
+.sponsor-lead{text-align:center;max-width:34em;margin:0 auto;text-wrap:balance;word-break:auto-phrase}
+.sponsor-list{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.sponsor-list li{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.sponsor-list img{display:block;width:100%;height:auto}
+.is-l li{width:min(100%,400px)}
+.is-m li{width:min(calc(50% - 7px),262px)}
+.sponsor-names{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;font-weight:900}
+.sponsor-note{text-align:center;margin-top:20px}
 
 .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
 .tags li{background:var(--kinari-deep);border-radius:var(--r-pill);padding:2px 12px;font-weight:900;font-size:var(--fs-small)}
