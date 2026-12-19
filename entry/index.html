@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- 声をかけた方にだけリンクを送るページ。サイトのメニューからはつなげず、検索にも出さない -->
+<meta name="robots" content="noindex, nofollow">
+<title>出店・出演・お手伝いのお申し込み|西柳ケ瀬ストリートマーケット</title>
+<link rel="icon" href="../assets/images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="entry.css">
+</head>
+<body>
+<header class="top">
+  <p class="ev" id="event"></p>
+  <h1 id="title">出店・出演・お手伝いのお申し込み</h1>
+  <p class="intro" id="intro">お声がけした方にお送りしているページです。答えに合わせて、必要な質問だけが出ます(5〜8分ほど)。番号などを用意していただく必要はありません。</p>
+</header>
+<main>
+  <section class="terms" id="terms"></section>
+  <form id="form" novalidate>
+    <div class="go"><button type="submit" class="btn">入力した内容を確かめる</button></div>
+  </form>
+  <section id="review" hidden>
+    <h2 id="review-h" tabindex="-1">この内容で送りますか</h2>
+    <table class="rv" id="review-table"></table>
+    <div class="go">
+      <button type="button" class="btn" id="send">この内容で送る</button>
+      <button type="button" class="btn sub" id="back">戻って直す</button>
+      <p class="msg" id="send-msg" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="done" hidden>
+    <h2 id="done-h" tabindex="-1">受け取りました。ありがとうございます</h2>
+    <p id="done-text"></p>
+  </section>
+</main>
+<footer class="foot">西柳ケ瀬ストリートマーケット実行委員会</footer>
+<script src="questions.js"></script>
+<script src="entry.js"></script>
+</body>
+</html>
