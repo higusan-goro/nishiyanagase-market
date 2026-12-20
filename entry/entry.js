@@ -21,7 +21,11 @@
     { id: 'logo', type: 'photo', title: 'ロゴの画像(紹介用)', help: 'サイトの出店者一覧に載せます。' },
     { id: 'pic1', type: 'photo', title: 'お店・活動の写真 1枚目(紹介用)', help: E.PIC_ASK },
     { id: 'pic2', type: 'photo', title: 'お店・活動の写真 2枚目(紹介用)', when: function (a) { return a.pic1Has; } },
-    { id: 'pic3', type: 'photo', title: 'お店・活動の写真 3枚目(紹介用)', when: function (a) { return a.pic2Has; } }
+    { id: 'pic3', type: 'photo', title: 'お店・活動の写真 3枚目(紹介用)', when: function (a) { return a.pic2Has; } },
+    // 写真を変えたい人が自分で直せるように(2026-12-20 ゴロ決定)。前の写真は消さずに「差しかえ前」のフォルダへ移す
+    { id: 'replacePics', type: 'check', title: '前に送った紹介用の写真と入れかえる', options: ['入れかえる'],
+      help: 'チェックすると、ロゴを送ればロゴを、お店・活動の写真を送れば写真を、前に送ったものと入れかえます。チェックしないときは、前の写真に足します。',
+      when: function (a) { return a.logoHas || a.pic1Has; } }
   ];
 
   function head() {
@@ -173,7 +177,7 @@
     var btn = $('send'), msg = $('send-msg');
     if (!ENDPOINT) { msg.textContent = 'まだ受付を始めていません(試しの画面です)。'; return; }
     btn.disabled = true; msg.textContent = '送っています。画面を閉じずにお待ちください(写真があると1分ほどかかることがあります)。';
-    var body = PHOTO_ONLY ? { do: 'photo', sid: sid, mail: E.tidy({ kind: 'mail' }, a.mail), photos: sendPhotos() }
+    var body = PHOTO_ONLY ? { do: 'photo', sid: sid, mail: E.tidy({ kind: 'mail' }, a.mail), photos: sendPhotos(), replace: !!(a.replacePics && a.replacePics.length && shownQs().some(function (q) { return q.id === 'replacePics'; })) }
                           : { do: 'send', sid: sid, a: E.shown(a), later: { idPhoto: !!a.idPhotoLater, permitPhoto: !!a.permitPhotoLater }, photos: sendPhotos() };
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 120000);
     fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', signal: c.signal })
