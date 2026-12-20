@@ -17,14 +17,18 @@
     { id: 'mail', type: 'text', need: true, title: 'お申し込みのときのメールアドレス', mode: 'email', auto: 'email', kind: 'mail' },
     { id: 'mail2', type: 'text', need: true, title: 'メールアドレス(確かめのため、もう一度)', mode: 'email', auto: 'off', kind: 'mail2' },
     { id: 'idPhoto', type: 'photo', title: '本人確認書類の写真(表だけ)', help: 'マイナンバーカードの裏(番号の面)は送らないでください。' },
-    { id: 'permitPhoto', type: 'photo', title: '許可証の写真(飲食・キッチンカーの方)' }
+    { id: 'permitPhoto', type: 'photo', title: '許可証の写真(飲食・キッチンカーの方)' },
+    { id: 'logo', type: 'photo', title: 'ロゴの画像(紹介用)', help: 'サイトの出店者一覧に載せます。' },
+    { id: 'pic1', type: 'photo', title: 'お店・活動の写真 1枚目(紹介用)', help: E.PIC_ASK },
+    { id: 'pic2', type: 'photo', title: 'お店・活動の写真 2枚目(紹介用)', when: function (a) { return a.pic1Has; } },
+    { id: 'pic3', type: 'photo', title: 'お店・活動の写真 3枚目(紹介用)', when: function (a) { return a.pic2Has; } }
   ];
 
   function head() {
     $('event').textContent = EV.name + ' / ' + EV.day + ' / ' + EV.place;
     if (PHOTO_ONLY) {
-      $('title').textContent = '書類の写真を送るページ';
-      $('intro').textContent = 'お申し込みのときに「あとで送る」を選んだ方は、ここから写真をお送りください。お申し込みと同じメールアドレスで、どなたの写真かを見分けます。見るのは主催の2名だけで、開催の1か月後に消します。';
+      $('title').textContent = '写真を送るページ';
+      $('intro').textContent = 'お申し込みのあとに、書類の写真や紹介用の写真を送るページです。送りたいものだけを選んでください。お申し込みと同じメールアドレスで、どなたの写真かを見分けます。書類の写真(本人確認書類・許可証)を見るのは主催の2名だけで、開催の1か月後に消します。紹介用の写真は、紹介してよいとお答えいただいた方だけ、サイトとInstagramに載せます。';
       $('terms').hidden = true;
       return;
     }
@@ -53,7 +57,7 @@
     } else if (q.type === 'photo') {
       h += '<div class="photo"><label class="pick">写真を選ぶ<input type="file" accept="image/*" id="' + id + '" data-photo="' + q.id + '"></label>' +
         '<button type="button" class="clear" data-clear="' + q.id + '" hidden>取り消す</button><img alt="" id="pv-' + q.id + '" hidden></div>' +
-        (PHOTO_ONLY || q.id === 'logo' ? '' : '<label class="opt later"><input type="checkbox" name="' + q.id + 'Later" value="あとで送る"><span>あとで送る</span></label>');
+        (PHOTO_ONLY || q.noLater ? '' : '<label class="opt later"><input type="checkbox" name="' + q.id + 'Later" value="あとで送る"><span>あとで送る</span></label>');
     } else {
       h += '<input type="' + (q.mode === 'email' ? 'email' : q.mode === 'tel' ? 'tel' : 'text') + '" id="' + id + '" name="' + q.id + '"' +
         (q.mode === 'numeric' ? ' inputmode="numeric"' : '') + (q.auto ? ' autocomplete="' + q.auto + '"' : '') + ' aria-labelledby="t-' + q.id + '" ' + desc + '>';
@@ -74,14 +78,16 @@
     $('form').insertAdjacentHTML('afterbegin', html);
   }
   function questions() { return PHOTO_ONLY ? PHOTO_QS : E.QUESTIONS; }
-  function shownQs() { return PHOTO_ONLY ? PHOTO_QS : E.visible(a); }
+  function shownQs() { return PHOTO_ONLY ? PHOTO_QS.filter(function (q) { return !q.when || q.when(a); }) : E.visible(a); }
+  // 送る写真(見えている欄の分だけ。1枚目を取り消して隠れた2枚目などは送らない)
+  function sendPhotos() { var o = {}; shownQs().forEach(function (q) { if (q.type === 'photo' && photos[q.id]) o[q.id] = photos[q.id]; }); return o; }
 
   // ---- 答えを読む・見せる質問を切りかえる ----
   function read() {
     questions().forEach(function (q) {
       if (q.type === 'radio') { var c = document.querySelector('input[name="' + q.id + '"]:checked'); a[q.id] = c ? c.value : ''; }
       else if (q.type === 'check') { a[q.id] = [].map.call(document.querySelectorAll('input[name="' + q.id + '"]:checked'), function (c) { return c.value; }); }
-      else if (q.type === 'photo') { var l = document.querySelector('input[name="' + q.id + 'Later"]'); a[q.id + 'Later'] = !!(l && l.checked); }
+      else if (q.type === 'photo') { var l = document.querySelector('input[name="' + q.id + 'Later"]'); a[q.id + 'Later'] = !!(l && l.checked); a[q.id + 'Has'] = !!photos[q.id]; }
       else { var el = $('q-' + q.id); a[q.id] = el ? el.value : ''; }
     });
   }
@@ -123,6 +129,7 @@
       var pv = $('pv-' + id); pv.src = data; pv.hidden = false; pv.alt = '選んだ写真';
       document.querySelector('[data-clear="' + id + '"]').hidden = false;
       var l = document.querySelector('input[name="' + id + 'Later"]'); if (l) { l.checked = false; }
+      refresh(); // 1枚目を選んだら2枚目の欄を出す
     }, function (e) {
       input.value = '';
       err.textContent = e.message === 'big' ? '写真が大きすぎます。別の写真を選んでください。' : 'この写真は読みこめませんでした。カメラで撮り直すか、スクリーンショットにしてから選んでください。';
@@ -140,7 +147,7 @@
     var first = null;
     shownQs().forEach(function (q) {
       var p = E.problem(q, a);
-      if (!p && PHOTO_ONLY && q.id === 'permitPhoto' && !photos.idPhoto && !photos.permitPhoto) p = '写真を1枚以上選んでください。';
+      if (!p && PHOTO_ONLY && q.id === 'idPhoto' && !Object.keys(sendPhotos()).length) p = '写真を1枚以上選んでください。';
       $('e-' + q.id).textContent = p;
       $('box-' + q.id).classList.toggle('bad', !!p);
       if (p && !first) first = q.id;
@@ -166,8 +173,8 @@
     var btn = $('send'), msg = $('send-msg');
     if (!ENDPOINT) { msg.textContent = 'まだ受付を始めていません(試しの画面です)。'; return; }
     btn.disabled = true; msg.textContent = '送っています。画面を閉じずにお待ちください(写真があると1分ほどかかることがあります)。';
-    var body = PHOTO_ONLY ? { do: 'photo', sid: sid, mail: E.tidy({ kind: 'mail' }, a.mail), photos: photos }
-                          : { do: 'send', sid: sid, a: E.shown(a), later: { idPhoto: !!a.idPhotoLater, permitPhoto: !!a.permitPhotoLater }, photos: photos };
+    var body = PHOTO_ONLY ? { do: 'photo', sid: sid, mail: E.tidy({ kind: 'mail' }, a.mail), photos: sendPhotos() }
+                          : { do: 'send', sid: sid, a: E.shown(a), later: { idPhoto: !!a.idPhotoLater, permitPhoto: !!a.permitPhotoLater }, photos: sendPhotos() };
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 120000);
     fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(body), credentials: 'omit', signal: c.signal })
       .then(function (r) { return r.json(); })

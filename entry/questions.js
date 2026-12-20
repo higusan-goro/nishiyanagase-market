@@ -46,6 +46,8 @@
   var CAR_OK = '岐阜県か岐阜市の保健所の許可がある';
   var hasPermit = function (a) { return sellsFood(a) && (a.how === CAR ? a.permitCar === CAR_OK : a.permit === '露店営業の許可'); };
   var usesStage = function (a) { return isShop(a) || isPerf(a); };
+  // 紹介用の写真のお願い(おてもとソニックの言い回しを、Instagramだけに合わせた)
+  var PIC_ASK = 'お店の様子や商品、活動の写真を3枚まで。Instagramに載せるので、縦向きの写真(例:スマホを縦に持って撮った写真)でお願いします。お客さんの顔が写っていないものを選んでください。写真は、送る前に自動で軽くします。';
 
   // 出店料を返す(0 は無料)。まだ決められないときは null
   function fee(a) {
@@ -72,6 +74,7 @@
     { key: 'rule', title: '届け出のこと', lead: '保健所・消防への届け出に使います。分からないものは「わからない」を選んでください。' },
     { key: 'who', title: 'お名前とご連絡先', lead: 'ほかの方が代わりに入力してもかまいません。その場合は、ご本人の了解をもらい、お名前の欄にはご本人のお名前を、連絡先には確実につながる先を書いてください。' },
     { key: 'photo', title: '書類の写真', lead: '届け出のために、本人確認書類の写真をお預かりします。見るのは主催の2名だけで、開催の1か月後に消します。いま手元に無ければ「あとで送る」を選んでください。あとから送るページをメールでご案内します。' },
+    { key: 'pics', title: '紹介用の写真(あれば)', lead: 'サイトの出店者一覧と、Instagramでの紹介に使います。無くても申し込めます。あとから、控えのメールにあるページから送ることもできます。' },
     { key: 'last', title: '確認と同意' }
   ];
 
@@ -118,7 +121,7 @@
     { id: 'permitCar', group: 'rule', type: 'radio', need: true, title: 'キッチンカーの営業許可',
       help: 'キッチンカーは「飲食店営業(自動車)」の許可が要ります。岐阜県か岐阜市の保健所が出した許可なら、柳ケ瀬でも営業できます。県外の保健所の許可だけでは、岐阜では営業できません。',
       options: [CAR_OK, '県外の保健所の許可だけがある', 'まだ持っていない', 'わからない'], when: function (a) { return a.how === CAR; } },
-    { id: 'permitLimit', group: 'rule', type: 'date', title: '許可証の有効期限', help: '許可証に書いてある期限です。', when: hasPermit },
+    // 許可証の有効期限は聞かない(写真で分かる。出店者さんの手間を減らす。2026-12-20 ゴロ決定)。台帳の列は残し、主催が写真を見て書く
     { id: 'place', group: 'rule', type: 'radio', need: true, title: '作る場所の営業許可', help: '許可証に書いてある許可の名前を選んでください。',
       options: ['飲食店営業の許可', '菓子製造業の許可', 'そのほかの営業許可', '取っていない', 'わからない'],
       when: function (a) { return sellsFood(a) && a.how !== CAR; } },
@@ -153,12 +156,16 @@
     { id: 'idPhoto', group: 'photo', type: 'photo', title: '本人確認書類の写真(表だけ)',
       help: '運転免許証、マイナンバーカードの表など。マイナンバーカードの裏(番号の面)は送らないでください。', when: usesStage },
     { id: 'permitPhoto', group: 'photo', type: 'photo', title: '許可証の写真', help: 'お手元にあれば。無い方は、受付から2週間以内にお送りください。', when: hasPermit },
-    { id: 'logo', group: 'photo', type: 'photo', title: 'ロゴの画像(あれば)', help: 'サイトの出店者一覧に載せます。', when: usesStage },
+    { id: 'logo', group: 'pics', type: 'photo', title: 'ロゴの画像', help: 'サイトの出店者一覧に載せます。', noLater: true, when: usesStage },
+    // 紹介用の写真は1〜3枚。お願いの言葉は、おてもとソニックの決まり(縦向きでと必ず伝える)に合わせた(2026-12-20 ゴロ決定)
+    { id: 'pic1', group: 'pics', type: 'photo', title: 'お店・活動の写真 1枚目', help: PIC_ASK, noLater: true, when: usesStage },
+    { id: 'pic2', group: 'pics', type: 'photo', title: 'お店・活動の写真 2枚目', noLater: true, when: function (a) { return usesStage(a) && a.pic1Has; } },
+    { id: 'pic3', group: 'pics', type: 'photo', title: 'お店・活動の写真 3枚目', noLater: true, when: function (a) { return usesStage(a) && a.pic2Has; } },
 
     { id: 'agreeCond', group: 'last', type: 'check', need: true, title: '出店・出演の条件への同意', options: ['上の条件に同意します'], before: 'conditions', when: usesStage },
     { id: 'agree', group: 'last', type: 'check', need: true, title: '個人情報の扱いへの同意', options: ['上の「個人情報の扱い」に同意します'], before: 'privacy' },
     { id: 'show', group: 'last', type: 'check', title: 'サイトやSNSで紹介してよいもの', help: 'チェックした項目だけを紹介します。チェックしなくても送れます。',
-      options: ['店名・名義', '出すもの・活動の内容', 'ひとこと紹介', 'SNS', 'ロゴ'], when: usesStage },
+      options: ['店名・名義', '出すもの・活動の内容', 'ひとこと紹介', 'SNS', 'ロゴ', 'お店・活動の写真'], when: usesStage },
     { id: 'memo', group: 'last', type: 'area', title: 'その他・聞きたいこと', max: 2000 }
   ];
 
@@ -199,6 +206,6 @@
     return out;
   }
   var api = { EVENT: EVENT, GROUPS: GROUPS, QUESTIONS: QUESTIONS, visible: visible, problem: problem, tidy: tidy, shown: shown,
-              fee: fee, feeText: feeText, usesStage: usesStage, hasPermit: hasPermit, isHelp: isHelp };
+              fee: fee, feeText: feeText, usesStage: usesStage, hasPermit: hasPermit, isHelp: isHelp, PIC_ASK: PIC_ASK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ENTRY = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
