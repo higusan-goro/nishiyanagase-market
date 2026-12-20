@@ -78,7 +78,7 @@
   // type:radio(1つ)/check(いくつでも)/text/area/date/photo。need:必ず答える。when:この答えの人にだけ出す
   var QUESTIONS = [
     { id: 'how', group: 'way', type: 'radio', need: true, title: 'どんな形で関わりますか',
-      help: '食べ物や飲み物を少しでも出す方は、「飲食」を選んでください(試食や、袋に入ったお菓子も含みます)。',
+      help: '食べ物や飲み物を売る方は、「飲食」を選んでください。野菜・物販で試食だけを出す方は、「野菜」か「物販」のままで大丈夫です。',
       options: [VEG, GOODS, FOOD, CAR, PERF, HELP, { v: OTHER, s: '内容を、最後の「その他」に書いてください' }] },
     { id: 'alcohol', group: 'way', type: 'radio', need: true, title: 'お酒を出しますか', options: ['出す', '出さない'],
       when: function (a) { return a.how === FOOD || a.how === CAR; } },
